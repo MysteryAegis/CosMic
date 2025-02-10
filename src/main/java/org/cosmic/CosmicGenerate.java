@@ -141,28 +141,28 @@ public class CosmicGenerate {
                     // 单元格不为空且不是空白类型，进行后续处理
                     //System.out.println("Row " + row.getRowNum() + ", Column " + cell.getColumnIndex() + " is not blank.");
                     // 一级模块写入Word文档
-                    headerOne(document,cell_one,rowIndex,1,oneStyle);
+                    headerOne(document,cell_one,oneStyle);
                     // 二级模块写入Word文档
-                    headerTwo(document,cell_two,rowIndex,2,twoStyle);
+                    headerTwo(document,cell_two,twoStyle);
                     //三级模块写入Word文档
-                    headerThree(document,cell_three,rowIndex,3,threeStyle);
+                    headerThree(document,cell_three,threeStyle);
                     // 功能过程写入Word文档
-                    headerFunPro(sheet, document,cell_fun_pro,rowIndex,4,paraStylesArray);
+                    headerFunPro(sheet, document,cell_fun_pro,paraStylesArray);
                 } else if (cell_two != null && cell_two.getCellType() != CellType.BLANK) {
                     // 二级模块写入Word文档
-                    headerTwo(document,cell_two,rowIndex,2,twoStyle);
+                    headerTwo(document,cell_two,twoStyle);
                     //三级模块写入Word文档
-                    headerThree(document,cell_three,rowIndex,3,threeStyle);
+                    headerThree(document,cell_three,threeStyle);
                     // 功能过程写入Word文档
-                    headerFunPro(sheet, document,cell_fun_pro,rowIndex,4,paraStylesArray);
+                    headerFunPro(sheet, document,cell_fun_pro,paraStylesArray);
                 } else if (cell_three != null && cell_three.getCellType() != CellType.BLANK) {
                     //三级模块写入Word文档
-                    headerThree(document,cell_three,rowIndex,3,threeStyle);
+                    headerThree(document,cell_three,threeStyle);
                     // 功能过程写入Word文档
-                    headerFunPro(sheet, document,cell_fun_pro,rowIndex,4,paraStylesArray);
+                    headerFunPro(sheet, document,cell_fun_pro,paraStylesArray);
                 } else if (cell_fun_pro != null && cell_fun_pro.getCellType() != CellType.BLANK) {
                     // 功能过程写入Word文档
-                    headerFunPro(sheet, document,cell_fun_pro,rowIndex,4,paraStylesArray);
+                    headerFunPro(sheet, document,cell_fun_pro,paraStylesArray);
                 }else {
                     System.out.println("Row " + row.getRowNum() + ", Column " + (cell_fun_pro != null ? cell_fun_pro.getColumnIndex() : "unknown") + " is blank.");
                 }
@@ -176,194 +176,66 @@ public class CosmicGenerate {
     }
 
     //一级模块信息写入Word文档
-    public static void headerOne(XWPFDocument document,Cell cell, int row,int column, ParaStyle parastyle){
+    public static void headerOne(XWPFDocument document,Cell cell, ParaStyle parastyle){
         XWPFParagraph paragraph = document.createParagraph();
         XWPFRun run = paragraph.createRun();
         int size = parastyle.getSize();
         boolean bold = parastyle.isBold();
         String color = parastyle.getColor();
         String fontFamily = parastyle.getFontFamily();
-        switch (cell.getCellType()) {
-            case STRING:
-                System.out.println("Row " + row + ", Column " + column + ": " + cell.getStringCellValue());
-                run.setText(cell.getStringCellValue());
-                run.setFontSize(size);
-                run.setBold(bold);
-                run.setColor(color);
-                run.setFontFamily(fontFamily);
-                break;
-            case NUMERIC:
-                if (DateUtil.isCellDateFormatted(cell)) {
-                    System.out.println("Row " + row + ", Column " + column + ": " + cell.getDateCellValue());
-                    run.setText(cell.getDateCellValue().toString());
-                    run.setFontSize(size);
-                    run.setBold(bold);
-                    run.setColor(color);
-                    run.setFontFamily(fontFamily);
-                } else {
-                    System.out.println("Row " + row + ", Column " + column + ": " + cell.getNumericCellValue());
-                    run.setText(String.valueOf(cell.getNumericCellValue()));
-                    run.setFontSize(size);
-                    run.setBold(bold);
-                    run.setColor(color);
-                    run.setFontFamily(fontFamily);
-                }
-                break;
-            case BOOLEAN:
-                System.out.println("Row " + row + ", Column " + column + ": " + cell.getBooleanCellValue());
-                run.setText(String.valueOf(cell.getBooleanCellValue()));
-                run.setFontSize(size);
-                run.setBold(bold);
-                run.setColor(color);
-                run.setFontFamily(fontFamily);
-                break;
-            default:
-                System.out.println("Row " + row + ", Column " + column + ": Cell with other type.");
-        }
+        run.setText(cell.getStringCellValue());
+        run.setFontSize(size);
+        run.setBold(bold);
+        run.setColor(color);
+        run.setFontFamily(fontFamily);
         run.addBreak(); // 每个单元格内容后添加换行符
     }
 
     //二级模块信息写入Word文档
-    public static void headerTwo(XWPFDocument document,Cell cell, int row,int column, ParaStyle parastyle){
+    public static void headerTwo(XWPFDocument document,Cell cell, ParaStyle parastyle){
         XWPFParagraph paragraph = document.createParagraph();
         XWPFRun run = paragraph.createRun();
         int size = parastyle.getSize();
         boolean bold = parastyle.isBold();
         String color = parastyle.getColor();
         String fontFamily = parastyle.getFontFamily();
-        switch (cell.getCellType()) {
-            case STRING:
-                System.out.println("Row " + row + ", Column " + column + ": " + cell.getStringCellValue());
-                run.setText(cell.getStringCellValue());
-                run.setFontSize(size);
-                run.setBold(bold);
-                run.setColor(color);
-                run.setFontFamily(fontFamily);
-                break;
-            case NUMERIC:
-                if (DateUtil.isCellDateFormatted(cell)) {
-                    System.out.println("Row " + row + ", Column " + column + ": " + cell.getDateCellValue());
-                    run.setText(cell.getDateCellValue().toString());
-                    run.setFontSize(size);
-                    run.setBold(bold);
-                    run.setColor(color);
-                    run.setFontFamily(fontFamily);
-                } else {
-                    System.out.println("Row " + row + ", Column " + column + ": " + cell.getNumericCellValue());
-                    run.setText(String.valueOf(cell.getNumericCellValue()));
-                    run.setFontSize(size);
-                    run.setBold(bold);
-                    run.setColor(color);
-                    run.setFontFamily(fontFamily);
-                }
-                break;
-            case BOOLEAN:
-                System.out.println("Row " + row + ", Column " + column + ": " + cell.getBooleanCellValue());
-                run.setText(String.valueOf(cell.getBooleanCellValue()));
-                run.setFontSize(size);
-                run.setBold(bold);
-                run.setColor(color);
-                run.setFontFamily(fontFamily);
-                break;
-            default:
-                System.out.println("Row " + row + ", Column " + column + ": Cell with other type.");
-        }
+        run.setText(cell.getStringCellValue());
+        run.setFontSize(size);
+        run.setBold(bold);
+        run.setColor(color);
+        run.setFontFamily(fontFamily);
         run.addBreak(); // 每个单元格内容后添加换行符
     }
 
     //三级模块信息写入Word文档
-    public static void headerThree(XWPFDocument document,Cell cell, int row,int column, ParaStyle parastyle){
+    public static void headerThree(XWPFDocument document,Cell cell, ParaStyle parastyle){
         XWPFParagraph paragraph = document.createParagraph();
         XWPFRun run = paragraph.createRun();
         int size = parastyle.getSize();
         boolean bold = parastyle.isBold();
         String color = parastyle.getColor();
         String fontFamily = parastyle.getFontFamily();
-        switch (cell.getCellType()) {
-            case STRING:
-                System.out.println("Row " + row + ", Column " + column + ": " + cell.getStringCellValue());
-                run.setText(cell.getStringCellValue());
-                run.setFontSize(size);
-                run.setBold(bold);
-                run.setColor(color);
-                run.setFontFamily(fontFamily);
-                break;
-            case NUMERIC:
-                if (DateUtil.isCellDateFormatted(cell)) {
-                    System.out.println("Row " + row + ", Column " + column + ": " + cell.getDateCellValue());
-                    run.setText(cell.getDateCellValue().toString());
-                    run.setFontSize(size);
-                    run.setBold(bold);
-                    run.setColor(color);
-                    run.setFontFamily(fontFamily);
-                } else {
-                    System.out.println("Row " + row + ", Column " + column + ": " + cell.getNumericCellValue());
-                    run.setText(String.valueOf(cell.getNumericCellValue()));
-                    run.setFontSize(size);
-                    run.setBold(bold);
-                    run.setColor(color);
-                    run.setFontFamily(fontFamily);
-                }
-                break;
-            case BOOLEAN:
-                System.out.println("Row " + row + ", Column " + column + ": " + cell.getBooleanCellValue());
-                run.setText(String.valueOf(cell.getBooleanCellValue()));
-                run.setFontSize(size);
-                run.setBold(bold);
-                run.setColor(color);
-                run.setFontFamily(fontFamily);
-                break;
-            default:
-                System.out.println("Row " + row + ", Column " + column + ": Cell with other type.");
-        }
+        run.setText(cell.getStringCellValue());
+        run.setFontSize(size);
+        run.setBold(bold);
+        run.setColor(color);
+        run.setFontFamily(fontFamily);
         run.addBreak(); // 每个单元格内容后添加换行符
     }
 
     //功能过程写入Word文档
-    public static void headerFunPro(Sheet sheet,XWPFDocument document,Cell cell, int row,int column, ParaStyle[] paraStylesArray ){
+    public static void headerFunPro(Sheet sheet,XWPFDocument document,Cell cell, ParaStyle[] paraStylesArray ){
         XWPFParagraph paragraph = document.createParagraph();
         XWPFRun run = paragraph.createRun();
         int size = paraStylesArray[0].getSize();
         boolean bold = paraStylesArray[0].isBold();
         String color = paraStylesArray[0].getColor();
         String fontFamily = paraStylesArray[0].getFontFamily();
-        switch (cell.getCellType()) {
-            case STRING:
-                System.out.println("Row " + row + ", Column " + column + ": " + cell.getStringCellValue());
-                run.setText(cell.getStringCellValue() + "(新增)");
-                run.setFontSize(size);
-                run.setBold(bold);
-                run.setColor(color);
-                run.setFontFamily(fontFamily);
-                break;
-            case NUMERIC:
-                if (DateUtil.isCellDateFormatted(cell)) {
-                    System.out.println("Row " + row + ", Column " + column + ": " + cell.getDateCellValue());
-                    run.setText(cell.getDateCellValue().toString() + "(新增)");
-                    run.setFontSize(size);
-                    run.setBold(bold);
-                    run.setColor(color);
-                    run.setFontFamily(fontFamily);
-                } else {
-                    System.out.println("Row " + row + ", Column " + column + ": " + cell.getNumericCellValue());
-                    run.setText(String.valueOf(cell.getNumericCellValue()) + "(新增)");
-                    run.setFontSize(size);
-                    run.setBold(bold);
-                    run.setColor(color);
-                    run.setFontFamily(fontFamily);
-                }
-                break;
-            case BOOLEAN:
-                System.out.println("Row " + row + ", Column " + column + ": " + cell.getBooleanCellValue());
-                run.setText(String.valueOf(cell.getBooleanCellValue()) + "(新增)");
-                run.setFontSize(size);
-                run.setBold(bold);
-                run.setColor(color);
-                run.setFontFamily(fontFamily);
-                break;
-            default:
-                System.out.println("Row " + row + ", Column " + column + ": Cell with other type.");
-        }
+        run.setText(cell.getStringCellValue() + "(新增)");
+        run.setFontSize(size);
+        run.setBold(bold);
+        run.setColor(color);
+        run.setFontFamily(fontFamily);
         run.addBreak(); // 每个单元格内容后添加换行符
         //关键时序图/业务逻辑图标题写入Word文档
         headerSeq(document,paraStylesArray[1]);
