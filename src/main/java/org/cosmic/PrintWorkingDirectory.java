@@ -1,4 +1,4 @@
-package org.example;
+package org.cosmic;
 
 public class PrintWorkingDirectory {
     public static void main(String[] args) {

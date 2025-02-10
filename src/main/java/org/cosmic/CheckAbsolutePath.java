@@ -1,4 +1,4 @@
-package org.example;
+package org.cosmic;
 import java.io.File;
 
 public class CheckAbsolutePath {
