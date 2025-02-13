@@ -15,11 +15,16 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.poi.xwpf.usermodel.XWPFRun;
+import org.apache.poi.xwpf.usermodel.XWPFStyles;
+import org.apache.xmlbeans.XmlException;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTStyles;
 
 public class CosmicGenerate {
     public static void main(String[] args) {
         // 文档名称拼接
         String wordName = "2024-2025";
+        //模版文档路径
+        String formatPath ="cosinput/format.docx";
         // 定义输入和输出文件路径
         String excelFilePath = "cosinput/COSMIC工作量拆分表"+wordName+".xlsx"; // 输入的 Excel 文件路径
         String wordFilePath = "cosoutput/COSMIC功能需求内容"+wordName+".docx"; // 输出的 Word 文件路径
@@ -28,11 +33,11 @@ public class CosmicGenerate {
         //客户需求样式
 //        ParaStyle needStyle = new ParaStyle("000000", false, 12,"宋体");
         //一级模块样式
-        ParaStyle oneStyle = new ParaStyle("000000", false, 18,"宋体");
+        ParaStyle oneStyle = new ParaStyle("000000", false, 12,"宋体");
         //二级模块样式
-        ParaStyle twoStyle = new ParaStyle("000000", false, 16,"宋体");
+        ParaStyle twoStyle = new ParaStyle("000000", false, 12,"宋体");
         //三级模块样式
-        ParaStyle threeStyle = new ParaStyle("000000", false, 14,"宋体");
+        ParaStyle threeStyle = new ParaStyle("000000", false, 12,"宋体");
         //功能用户样式
 //        ParaStyle useStyle = new ParaStyle("000000", false, 12,"宋体");
         //触发事件样式
@@ -58,7 +63,7 @@ public class CosmicGenerate {
         //功能描述标题样式
         ParaStyle headerFunDescStyle = new ParaStyle("000000", false, 12,"宋体");
         //功能描述内容样式
-        ParaStyle paragraphFunDescStyle = new ParaStyle("000000", false, 12,"微软雅黑");
+        ParaStyle paragraphFunDescStyle = new ParaStyle("000000", false, 12,"宋体");
 
 
         // 声明一个 ParaStyle 类型的数组变量
@@ -79,6 +84,17 @@ public class CosmicGenerate {
         try (FileInputStream excelFile = new FileInputStream(excelFilePath);
              Workbook workbook = new XSSFWorkbook(excelFile);
              XWPFDocument document = new XWPFDocument()) {
+
+
+            FileInputStream fis = new FileInputStream(formatPath);;
+            // 读取模板文档
+            XWPFDocument template = new XWPFDocument(fis);
+            // 获得模板文档的整体样式
+            CTStyles wordStyles = template.getStyle();
+            // 获取新建文档对象的样式
+            XWPFStyles newStyles = document.createStyles();
+            // 关键行// 修改设置文档样式为静态块中读取到的样式
+            newStyles.setStyles(wordStyles);
 
             Sheet sheet = workbook.getSheetAt(2); // 获取 Excel 的第三个工作表
 //            XWPFParagraph paragraph = document.createParagraph();
@@ -172,6 +188,8 @@ public class CosmicGenerate {
             }
         } catch (IOException e) {
             e.printStackTrace();
+        } catch (XmlException e) {
+            throw new RuntimeException(e);
         }
     }
 
@@ -179,6 +197,8 @@ public class CosmicGenerate {
     public static void headerOne(XWPFDocument document,Cell cell, ParaStyle parastyle){
         XWPFParagraph paragraph = document.createParagraph();
         XWPFRun run = paragraph.createRun();
+        //设置段落层级-一级
+        paragraph.setStyle("2");
         int size = parastyle.getSize();
         boolean bold = parastyle.isBold();
         String color = parastyle.getColor();
@@ -188,13 +208,15 @@ public class CosmicGenerate {
         run.setBold(bold);
         run.setColor(color);
         run.setFontFamily(fontFamily);
-        run.addBreak(); // 每个单元格内容后添加换行符
+//        run.addBreak(); // 每个单元格内容后添加换行符
     }
 
     //二级模块信息写入Word文档
     public static void headerTwo(XWPFDocument document,Cell cell, ParaStyle parastyle){
         XWPFParagraph paragraph = document.createParagraph();
         XWPFRun run = paragraph.createRun();
+        //设置段落层级-二级
+        paragraph.setStyle("3");
         int size = parastyle.getSize();
         boolean bold = parastyle.isBold();
         String color = parastyle.getColor();
@@ -204,13 +226,15 @@ public class CosmicGenerate {
         run.setBold(bold);
         run.setColor(color);
         run.setFontFamily(fontFamily);
-        run.addBreak(); // 每个单元格内容后添加换行符
+//        run.addBreak(); // 每个单元格内容后添加换行符
     }
 
     //三级模块信息写入Word文档
     public static void headerThree(XWPFDocument document,Cell cell, ParaStyle parastyle){
         XWPFParagraph paragraph = document.createParagraph();
         XWPFRun run = paragraph.createRun();
+        //设置段落层级-三级
+        paragraph.setStyle("4");
         int size = parastyle.getSize();
         boolean bold = parastyle.isBold();
         String color = parastyle.getColor();
@@ -220,13 +244,15 @@ public class CosmicGenerate {
         run.setBold(bold);
         run.setColor(color);
         run.setFontFamily(fontFamily);
-        run.addBreak(); // 每个单元格内容后添加换行符
+//        run.addBreak(); // 每个单元格内容后添加换行符
     }
 
     //功能过程写入Word文档
     public static void headerFunPro(Sheet sheet,XWPFDocument document,Cell cell, ParaStyle[] paraStylesArray ){
         XWPFParagraph paragraph = document.createParagraph();
         XWPFRun run = paragraph.createRun();
+        //设置段落层级-四级
+        paragraph.setStyle("5");
         int size = paraStylesArray[0].getSize();
         boolean bold = paraStylesArray[0].isBold();
         String color = paraStylesArray[0].getColor();
@@ -236,7 +262,7 @@ public class CosmicGenerate {
         run.setBold(bold);
         run.setColor(color);
         run.setFontFamily(fontFamily);
-        run.addBreak(); // 每个单元格内容后添加换行符
+//        run.addBreak(); // 每个单元格内容后添加换行符
         //关键时序图/业务逻辑图标题写入Word文档
         headerSeq(document,paraStylesArray[1]);
 //        run.addBreak(); // 每个单元格内容后添加换行符
@@ -262,6 +288,8 @@ public class CosmicGenerate {
     public static void headerSeq(XWPFDocument document, ParaStyle parastyle){
         XWPFParagraph paragraph = document.createParagraph();
         XWPFRun run = paragraph.createRun();
+        //设置段落层级-五级
+        paragraph.setStyle("6");
         int size = parastyle.getSize();
         boolean bold = parastyle.isBold();
         String color = parastyle.getColor();
@@ -271,7 +299,7 @@ public class CosmicGenerate {
         run.setBold(bold);
         run.setColor(color);
         run.setFontFamily(fontFamily);
-        run.addBreak(); // 每个单元格内容后添加换行符
+//        run.addBreak(); // 每个单元格内容后添加换行符
     }
 
     //关键时序图插入Word文档
@@ -363,7 +391,7 @@ public class CosmicGenerate {
         } catch (InvalidFormatException e) {
             throw new RuntimeException(e);
         }
-        run.addBreak(); // 每个单元格内容后添加换行符
+//        run.addBreak(); // 每个单元格内容后添加换行符
     }
 
     //本时序图流程步骤如下写入Word文档
@@ -379,7 +407,7 @@ public class CosmicGenerate {
         run.setBold(bold);
         run.setColor(color);
         run.setFontFamily(fontFamily);
-        run.addBreak(); // 每个单元格内容后添加换行符
+//        run.addBreak(); // 每个单元格内容后添加换行符
     }
 
     //关键时序图/业务逻辑图段落内容写入Word文档
@@ -425,7 +453,7 @@ public class CosmicGenerate {
                     run.setBold(bold);
                     run.setColor(color);
                     run.setFontFamily(fontFamily);
-                    run.addBreak(); // 每个单元格内容后添加换行符
+//                    run.addBreak(); // 每个单元格内容后添加换行符
                 }
             }
         }
@@ -435,6 +463,8 @@ public class CosmicGenerate {
     public static void headerFunDesc(XWPFDocument document, ParaStyle parastyle){
         XWPFParagraph paragraph = document.createParagraph();
         XWPFRun run = paragraph.createRun();
+        //设置段落层级-五级
+        paragraph.setStyle("6");
         int size = parastyle.getSize();
         boolean bold = parastyle.isBold();
         String color = parastyle.getColor();
@@ -444,7 +474,7 @@ public class CosmicGenerate {
         run.setBold(bold);
         run.setColor(color);
         run.setFontFamily(fontFamily);
-        run.addBreak(); // 每个单元格内容后添加换行符
+//        run.addBreak(); // 每个单元格内容后添加换行符
     }
 
     //功能描述内容写入Word文档
@@ -505,7 +535,7 @@ public class CosmicGenerate {
         run.setBold(bold);
         run.setColor(color);
         run.setFontFamily(fontFamily);
-        run.addBreak(); // 每个单元格内容后添加换行符
+//        run.addBreak(); // 每个单元格内容后添加换行符
     }
 
     //生成时序图
