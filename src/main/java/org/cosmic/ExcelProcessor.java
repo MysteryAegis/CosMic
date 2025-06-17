@@ -12,7 +12,7 @@ import java.time.LocalDate;
 public class ExcelProcessor {
     public static void main(String[] args) {
         // 文档名称拼接
-        String wordName = "2026-2026V2.0";
+        String wordName = "2026-2026V3.0";
         // 定义输入和输出文件路径
         String inputFilePath = "cosinput/COSMIC基础数据表"+wordName+".xlsx"; // 输入的 Excel 文件路径
         String outputFilePath = "cosoutput/COSMIC工作量拆分表"+wordName+"（部分）.xlsx"; // 输出的 Excel 文件路径
@@ -114,19 +114,23 @@ public class ExcelProcessor {
 //            newRow.add(row.get(5));
             //针对拆分类型为“查询”的数据进行拆分
             if (row.get(5).equals("查询")){
+                boolean replaced = replaceIfMatch(row, 4, "信息", "");
+                System.out.println("替换结果: " + replaced);
                 String[][] queryModel = {
-                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户进行##EEEE##查询", "查询##EEEE##信息", "输入##EEEE##查询条件", "E", "##EEEE##查询条件", "", "##HHHH##"},
-                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户进行##EEEE##查询", "查询##EEEE##信息", "系统读取##EEEE##信息", "R", "读取##EEEE##信息", "", "##HHHH##"},
-                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户进行##EEEE##查询", "查询##EEEE##信息", "输出##EEEE##查询结果", "X", "##EEEE##结果信息", "", "##HHHH##"}
+                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户进行##EEEE##信息查询", "查询##EEEE##信息", "输入##EEEE##信息查询条件", "E", "##EEEE##信息查询条件", "", "##HHHH##"},
+                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户进行##EEEE##信息查询", "查询##EEEE##信息", "系统读取##EEEE##信息", "R", "读取##EEEE##信息", "", "##HHHH##"},
+                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户进行##EEEE##信息查询", "查询##EEEE##信息", "输出##EEEE##信息查询结果", "X", "##EEEE##信息结果", "", "##HHHH##"}
                 };
 //                List<List<String>> rowData = queryRow(row);
                 List<List<String>> rowData = queryRow(row,queryModel);
                 processedData = mergeByRows(Arrays.asList(processedData, rowData));
             } else if (row.get(5).equals("受理")) {
                 //针对拆分类型为“受理”的数据进行拆分
+                boolean replaced = replaceIfMatch(row, 4, "受理", "");
+                System.out.println("替换结果: " + replaced);
                 String[][] acceptModel = {
                         {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户进行##EEEE##受理", "##EEEE##受理", "输入##EEEE##受理条件", "E", "##EEEE##受理条件", "", "##HHHH##"},
-                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户进行##EEEE##受理", "##EEEE##受理", "系统进行##EEEE##受理", "R", "受理##EEEE##信息", "", "##HHHH##"},
+                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户进行##EEEE##受理", "##EEEE##受理", "系统进行##EEEE##受理", "R", "##EEEE##受理信息", "", "##HHHH##"},
                         {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户进行##EEEE##受理", "##EEEE##受理", "存储##EEEE##受理相关信息", "W", "##EEEE##受理相关信息", "", "##HHHH##"},
                         {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户进行##EEEE##受理", "##EEEE##受理", "输出##EEEE##受理结果", "X", "##EEEE##受理结果信息", "", "##HHHH##"}
                 };
@@ -135,16 +139,18 @@ public class ExcelProcessor {
                 processedData = mergeByRows(Arrays.asList(processedData, rowData));
             } else if (row.get(5).equals("配置")) {
                 //针对拆分类型为“配置”的数据进行拆分
+                boolean replaced = replaceIfMatch(row, 4, "配置", "");
+                System.out.println("替换结果: " + replaced);
                 String[][] configModel = {
-                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户增加##EEEE##配置", "增加##EEEE##配置功能", "输入增加##EEEE##配置请求信息", "E", "增加##EEEE##查询条件", "", "##HHHH##"},
-                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户增加##EEEE##配置", "增加##EEEE##配置功能", "存储增加##EEEE##配置信息", "W", "##EEEE##待增加信息", "", "##HHHH##"},
-                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户删除##EEEE##配置", "删除##EEEE##配置功能", "输入删除##EEEE##配置请求信息", "E", "删除##EEEE##查询条件", "", "##HHHH##"},
-                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户删除##EEEE##配置", "删除##EEEE##配置功能",  "删除##EEEE##配置信息", "W", "##EEEE##待删除信息", "", "##HHHH##"},
-                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户修改##EEEE##配置", "修改##EEEE##配置功能", "输入修改##EEEE##配置请求信息", "E", "修改##EEEE##查询条件", "", "##HHHH##"},
-                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户修改##EEEE##配置", "修改##EEEE##配置功能", "修改##EEEE##配置信息", "W", "##EEEE##待修改信息", "", "##HHHH##"},
-                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户查询##EEEE##配置", "查询##EEEE##配置功能", "输入查询##EEEE##配置请求信息", "E", "查询##EEEE##查询条件", "", "##HHHH##"},
+                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户增加##EEEE##配置", "增加##EEEE##配置功能", "输入增加##EEEE##配置请求信息", "E", "增加##EEEE##配置查询条件", "", "##HHHH##"},
+                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户增加##EEEE##配置", "增加##EEEE##配置功能", "增加##EEEE##配置信息", "W", "##EEEE##配置待增加信息", "", "##HHHH##"},
+                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户删除##EEEE##配置", "删除##EEEE##配置功能", "输入删除##EEEE##配置请求信息", "E", "删除##EEEE##配置查询条件", "", "##HHHH##"},
+                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户删除##EEEE##配置", "删除##EEEE##配置功能",  "删除##EEEE##配置信息", "W", "##EEEE##配置待删除信息", "", "##HHHH##"},
+                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户修改##EEEE##配置", "修改##EEEE##配置功能", "输入修改##EEEE##配置请求信息", "E", "修改##EEEE##配置查询条件", "", "##HHHH##"},
+                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户修改##EEEE##配置", "修改##EEEE##配置功能", "修改##EEEE##配置信息", "W", "##EEEE##配置待修改信息", "", "##HHHH##"},
+                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户查询##EEEE##配置", "查询##EEEE##配置功能", "输入查询##EEEE##配置请求信息", "E", "查询##EEEE##配置查询条件", "", "##HHHH##"},
                         {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户查询##EEEE##配置", "查询##EEEE##配置功能", "系统读取##EEEE##配置信息", "R", "读取##EEEE##配置信息", "", "##HHHH##"},
-                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户查询##EEEE##配置", "查询##EEEE##配置功能", "输出##EEEE##配置信息查询结果", "X", "##EEEE##配置信息查询结果信息", "", "##HHHH##"}
+                        {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户查询##EEEE##配置", "查询##EEEE##配置功能", "输出##EEEE##配置信息查询结果", "X", "##EEEE##配置信息查询结果", "", "##HHHH##"}
                 };
 //                List<List<String>> rowData = configRow(row);
                 List<List<String>> rowData = configRow(row,configModel);
@@ -328,96 +334,6 @@ public class ExcelProcessor {
     /**
      * 针对拆分类型为“查询”的数据进行拆分
      */
-//    private static List<List<String>>  queryRow(List<String> row) {
-//        List<List<String>> rowData = new ArrayList<>();
-//        //扩展第一行数据
-//        List<String> newRow1 = new ArrayList<>();
-//        //客户需求
-//        newRow1.add(row.get(0));
-//        //一级模块
-//        newRow1.add(row.get(1));
-//        //二级模块
-//        newRow1.add(row.get(2));
-//        //三级模块
-//        newRow1.add(row.get(3));
-//        //功能用户
-//        newRow1.add("发起者：普通话务员、业务专席\n" + "接受者：家庭业务办理系统");
-//        //触发事件
-//        newRow1.add("用户进行" + row.get(4)+"查询");
-//        //功能过程
-//        newRow1.add("查询" + row.get(4)+"信息");
-//        //子过程描述
-//        newRow1.add("输入" + row.get(4)+"查询条件");
-//        //数据移动类型
-//        newRow1.add("E");
-//        //数据组
-//        newRow1.add(row.get(4) + "查询条件");
-//        //数据属性
-//        newRow1.add("");
-//        //负责人
-//        newRow1.add(row.get(6));
-//        rowData.add(newRow1);
-//        //扩展第二行数据
-//        List<String> newRow2 = new ArrayList<>();
-//        //客户需求
-//        newRow2.add(row.get(0));
-//        //一级模块
-//        newRow2.add(row.get(1));
-//        //二级模块
-//        newRow2.add(row.get(2));
-//        //三级模块
-//        newRow2.add(row.get(3));
-//        //功能用户
-//        newRow2.add("发起者：普通话务员、业务专席\n" + "接受者：家庭业务办理系统");
-//        //触发事件
-//        newRow2.add("用户进行" + row.get(4)+"查询");
-//        //功能过程
-//        newRow2.add("查询" + row.get(4)+"信息");
-//        //子过程描述
-//        newRow2.add("系统读取" + row.get(4)+"信息");
-//        //数据移动类型
-//        newRow2.add("R");
-//        //数据组
-//        newRow2.add("读取" + row.get(4) + "信息");
-//        //数据属性
-//        newRow2.add("");
-//        //负责人
-//        newRow2.add(row.get(6));
-//        rowData.add(newRow2);
-//        //扩展第三行数据
-//        List<String> newRow3 = new ArrayList<>();
-//        //客户需求
-//        newRow3.add(row.get(0));
-//        //一级模块
-//        newRow3.add(row.get(1));
-//        //二级模块
-//        newRow3.add(row.get(2));
-//        //三级模块
-//        newRow3.add(row.get(3));
-//        //功能用户
-//        newRow3.add("发起者：普通话务员、业务专席\n" + "接受者：家庭业务办理系统");
-//        //触发事件
-//        newRow3.add("用户进行" + row.get(4)+"查询");
-//        //功能过程
-//        newRow3.add("查询" + row.get(4)+"信息");
-//        //子过程描述
-//        newRow3.add("输出" + row.get(4)+"查询结果");
-//        //数据移动类型
-//        newRow3.add("X");
-//        //数据组
-//        newRow3.add(row.get(4) + "结果信息");
-//        //数据属性
-//        newRow3.add("");
-//        //负责人
-//        newRow3.add(row.get(6));
-//        rowData.add(newRow3);
-//        return rowData;
-//    }
-
-
-    /**
-     * 针对拆分类型为“查询”的数据进行拆分
-     */
     private static List<List<String>>  queryRow(List<String> row,String[][] queryModel) {
         List<List<String>> rowData = new ArrayList<>();
         //客户需求
@@ -454,124 +370,6 @@ public class ExcelProcessor {
 
         return rowData;
     }
-
-
-
-    /**
-     * 针对拆分类型为“受理”的数据进行拆分
-     */
-//    private static List<List<String>>  acceptRow(List<String> row) {
-//        List<List<String>> rowData = new ArrayList<>();
-//        //扩展第一行数据
-//        List<String> newRow1 = new ArrayList<>();
-//        //客户需求
-//        newRow1.add(row.get(0));
-//        //一级模块
-//        newRow1.add(row.get(1));
-//        //二级模块
-//        newRow1.add(row.get(2));
-//        //三级模块
-//        newRow1.add(row.get(3));
-//        //功能用户
-//        newRow1.add("发起者：普通话务员、业务专席\n" + "接受者：家庭业务办理系统");
-//        //触发事件
-//        newRow1.add("用户进行" + row.get(4)+"受理");
-//        //功能过程
-//        newRow1.add(row.get(4)+"受理");
-//        //子过程描述
-//        newRow1.add("输入" + row.get(4)+"受理条件");
-//        //数据移动类型
-//        newRow1.add("E");
-//        //数据组
-//        newRow1.add(row.get(4) + "受理条件");
-//        //数据属性
-//        newRow1.add("");
-//        //负责人
-//        newRow1.add(row.get(6));
-//        rowData.add(newRow1);
-//        //扩展第二行数据
-//        List<String> newRow2 = new ArrayList<>();
-//        //客户需求
-//        newRow2.add(row.get(0));
-//        //一级模块
-//        newRow2.add(row.get(1));
-//        //二级模块
-//        newRow2.add(row.get(2));
-//        //三级模块
-//        newRow2.add(row.get(3));
-//        //功能用户
-//        newRow2.add("发起者：普通话务员、业务专席\n" + "接受者：家庭业务办理系统");
-//        //触发事件
-//        newRow2.add("用户进行" + row.get(4)+"受理");
-//        //功能过程
-//        newRow2.add(row.get(4)+"受理");
-//        //子过程描述
-//        newRow2.add("系统进行" + row.get(4)+"受理");
-//        //数据移动类型
-//        newRow2.add("R");
-//        //数据组
-//        newRow2.add("受理" + row.get(4) + "信息");
-//        //数据属性
-//        newRow2.add("");
-//        //负责人
-//        newRow2.add(row.get(6));
-//        rowData.add(newRow2);
-//        //扩展第三行数据
-//        List<String> newRow3 = new ArrayList<>();
-//        //客户需求
-//        newRow3.add(row.get(0));
-//        //一级模块
-//        newRow3.add(row.get(1));
-//        //二级模块
-//        newRow3.add(row.get(2));
-//        //三级模块
-//        newRow3.add(row.get(3));
-//        //功能用户
-//        newRow3.add("发起者：普通话务员、业务专席\n" + "接受者：家庭业务办理系统");
-//        //触发事件
-//        newRow3.add("用户进行" + row.get(4)+"受理");
-//        //功能过程
-//        newRow3.add(row.get(4)+"受理");
-//        //子过程描述
-//        newRow3.add("存储" + row.get(4)+"受理相关信息");
-//        //数据移动类型
-//        newRow3.add("W");
-//        //数据组
-//        newRow3.add(row.get(4) + "受理相关信息");
-//        //数据属性
-//        newRow3.add("");
-//        //负责人
-//        newRow3.add(row.get(6));
-//        rowData.add(newRow3);
-//        //扩展第四行数据
-//        List<String> newRow4 = new ArrayList<>();
-//        //客户需求
-//        newRow4.add(row.get(0));
-//        //一级模块
-//        newRow4.add(row.get(1));
-//        //二级模块
-//        newRow4.add(row.get(2));
-//        //三级模块
-//        newRow4.add(row.get(3));
-//        //功能用户
-//        newRow4.add("发起者：普通话务员、业务专席\n" + "接受者：家庭业务办理系统");
-//        //触发事件
-//        newRow4.add("用户进行" + row.get(4)+"受理");
-//        //功能过程
-//        newRow4.add(row.get(4)+"受理");
-//        //子过程描述
-//        newRow4.add("输出" + row.get(4)+"受理结果");
-//        //数据移动类型
-//        newRow4.add("X");
-//        //数据组
-//        newRow4.add(row.get(4) + "受理结果信息");
-//        //数据属性
-//        newRow4.add("");
-//        //负责人
-//        newRow4.add(row.get(6));
-//        rowData.add(newRow4);
-//        return rowData;
-//    }
 
     /**
      * 针对拆分类型为“受理”的数据进行拆分
@@ -612,264 +410,6 @@ public class ExcelProcessor {
 
         return rowData;
     }
-    /**
-     * 针对拆分类型为“配置”的数据进行拆分
-     */
-//    private static List<List<String>>  configRow(List<String> row) {
-//        List<List<String>> rowData = new ArrayList<>();
-//        //增加
-//        //扩展第一行数据
-//        List<String> newRow1 = new ArrayList<>();
-//        //客户需求
-//        newRow1.add(row.get(0));
-//        //一级模块
-//        newRow1.add(row.get(1));
-//        //二级模块
-//        newRow1.add(row.get(2));
-//        //三级模块
-//        newRow1.add(row.get(3));
-//        //功能用户
-//        newRow1.add("发起者：普通话务员、业务专席\n" + "接受者：家庭业务办理系统");
-//        //触发事件
-//        newRow1.add("用户增加" + row.get(4)+"配置");
-//        //功能过程
-//        newRow1.add("增加"+row.get(4)+"配置功能");
-//        //子过程描述
-//        newRow1.add("输入增加" + row.get(4)+"配置请求信息");
-//        //数据移动类型
-//        newRow1.add("E");
-//        //数据组
-//        newRow1.add("增加"+row.get(4) + "查询条件");
-//        //数据属性
-//        newRow1.add("");
-//        //负责人
-//        newRow1.add(row.get(6));
-//        rowData.add(newRow1);
-//        //扩展第二行数据
-//        List<String> newRow2 = new ArrayList<>();
-//        //客户需求
-//        newRow2.add(row.get(0));
-//        //一级模块
-//        newRow2.add(row.get(1));
-//        //二级模块
-//        newRow2.add(row.get(2));
-//        //三级模块
-//        newRow2.add(row.get(3));
-//        //功能用户
-//        newRow2.add("发起者：普通话务员、业务专席\n" + "接受者：家庭业务办理系统");
-//        //触发事件
-//        newRow2.add("用户增加" + row.get(4)+"配置");
-//        //功能过程
-//        newRow2.add("增加"+row.get(4)+"配置功能");
-//        //子过程描述
-//        newRow2.add("存储增加" + row.get(4)+"配置信息");
-//        //数据移动类型
-//        newRow2.add("W");
-//        //数据组
-//        newRow2.add(row.get(4) + "待增加信息");
-//        //数据属性
-//        newRow2.add("");
-//        //负责人
-//        newRow2.add(row.get(6));
-//        rowData.add(newRow2);
-//
-//        //删除
-//        //扩展第三行数据
-//        List<String> newRow3 = new ArrayList<>();
-//        //客户需求
-//        newRow3.add(row.get(0));
-//        //一级模块
-//        newRow3.add(row.get(1));
-//        //二级模块
-//        newRow3.add(row.get(2));
-//        //三级模块
-//        newRow3.add(row.get(3));
-//        //功能用户
-//        newRow3.add("发起者：普通话务员、业务专席\n" + "接受者：家庭业务办理系统");
-//        //触发事件
-//        newRow3.add("用户删除" + row.get(4)+"配置");
-//        //功能过程
-//        newRow3.add("删除"+row.get(4)+"配置功能");
-//        //子过程描述
-//        newRow3.add("输入删除" + row.get(4)+"配置请求信息");
-//        //数据移动类型
-//        newRow3.add("E");
-//        //数据组
-//        newRow3.add("删除"+row.get(4) + "查询条件");
-//        //数据属性
-//        newRow3.add("");
-//        //负责人
-//        newRow3.add(row.get(6));
-//        rowData.add(newRow3);
-//        //扩展第四行数据
-//        List<String> newRow4 = new ArrayList<>();
-//        //客户需求
-//        newRow4.add(row.get(0));
-//        //一级模块
-//        newRow4.add(row.get(1));
-//        //二级模块
-//        newRow4.add(row.get(2));
-//        //三级模块
-//        newRow4.add(row.get(3));
-//        //功能用户
-//        newRow4.add("发起者：普通话务员、业务专席\n" + "接受者：家庭业务办理系统");
-//        //触发事件
-//        newRow4.add("用户删除" + row.get(4)+"配置");
-//        //功能过程
-//        newRow4.add("删除"+row.get(4)+"配置功能");
-//        //子过程描述
-//        newRow4.add("删除" + row.get(4)+"配置信息");
-//        //数据移动类型
-//        newRow4.add("W");
-//        //数据组
-//        newRow4.add(row.get(4) + "待删除信息");
-//        //数据属性
-//        newRow4.add("");
-//        //负责人
-//        newRow4.add(row.get(6));
-//        rowData.add(newRow4);
-//
-//
-//        //修改
-//        //扩展第五行数据
-//        List<String> newRow5 = new ArrayList<>();
-//        //客户需求
-//        newRow5.add(row.get(0));
-//        //一级模块
-//        newRow5.add(row.get(1));
-//        //二级模块
-//        newRow5.add(row.get(2));
-//        //三级模块
-//        newRow5.add(row.get(3));
-//        //功能用户
-//        newRow5.add("发起者：普通话务员、业务专席\n" + "接受者：家庭业务办理系统");
-//        //触发事件
-//        newRow5.add("用户修改" + row.get(4)+"配置");
-//        //功能过程
-//        newRow5.add("修改"+row.get(4)+"配置功能");
-//        //子过程描述
-//        newRow5.add("输入修改" + row.get(4)+"配置请求信息");
-//        //数据移动类型
-//        newRow5.add("E");
-//        //数据组
-//        newRow5.add("修改"+row.get(4) + "查询条件");
-//        //数据属性
-//        newRow5.add("");
-//        //负责人
-//        newRow5.add(row.get(6));
-//        rowData.add(newRow5);
-//        //扩展第六行数据
-//        List<String> newRow6 = new ArrayList<>();
-//        //客户需求
-//        newRow6.add(row.get(0));
-//        //一级模块
-//        newRow6.add(row.get(1));
-//        //二级模块
-//        newRow6.add(row.get(2));
-//        //三级模块
-//        newRow6.add(row.get(3));
-//        //功能用户
-//        newRow6.add("发起者：普通话务员、业务专席\n" + "接受者：家庭业务办理系统");
-//        //触发事件
-//        newRow6.add("用户修改" + row.get(4)+"配置");
-//        //功能过程
-//        newRow6.add("修改"+row.get(4)+"配置功能");
-//        //子过程描述
-//        newRow6.add("修改" + row.get(4)+"配置信息");
-//        //数据移动类型
-//        newRow6.add("W");
-//        //数据组
-//        newRow6.add(row.get(4) + "待修改信息");
-//        //数据属性
-//        newRow6.add("");
-//        //负责人
-//        newRow6.add(row.get(6));
-//        rowData.add(newRow6);
-//
-//        //查询
-//        //扩展第七行数据
-//        List<String> newRow7 = new ArrayList<>();
-//        //客户需求
-//        newRow7.add(row.get(0));
-//        //一级模块
-//        newRow7.add(row.get(1));
-//        //二级模块
-//        newRow7.add(row.get(2));
-//        //三级模块
-//        newRow7.add(row.get(3));
-//        //功能用户
-//        newRow7.add("发起者：普通话务员、业务专席\n" + "接受者：家庭业务办理系统");
-//        //触发事件
-//        newRow7.add("用户查询" + row.get(4)+"配置");
-//        //功能过程
-//        newRow7.add("查询" + row.get(4)+"配置功能");
-//        //子过程描述
-//        newRow7.add("输入查询" + row.get(4)+"配置请求信息");
-//        //数据移动类型
-//        newRow7.add("E");
-//        //数据组
-//        newRow7.add("查询"+row.get(4) + "查询条件");
-//        //数据属性
-//        newRow7.add("");
-//        //负责人
-//        newRow7.add(row.get(6));
-//        rowData.add(newRow7);
-//        //扩展第八行数据
-//        List<String> newRow8 = new ArrayList<>();
-//        //客户需求
-//        newRow8.add(row.get(0));
-//        //一级模块
-//        newRow8.add(row.get(1));
-//        //二级模块
-//        newRow8.add(row.get(2));
-//        //三级模块
-//        newRow8.add(row.get(3));
-//        //功能用户
-//        newRow8.add("发起者：普通话务员、业务专席\n" + "接受者：家庭业务办理系统");
-//        //触发事件
-//        newRow8.add("用户查询" + row.get(4)+"配置");
-//        //功能过程
-//        newRow8.add("查询" + row.get(4)+"配置功能");
-//        //子过程描述
-//        newRow8.add("系统读取" + row.get(4)+"配置信息");
-//        //数据移动类型
-//        newRow8.add("R");
-//        //数据组
-//        newRow8.add("读取" + row.get(4) + "配置信息");
-//        //数据属性
-//        newRow8.add("");
-//        //负责人
-//        newRow8.add(row.get(6));
-//        rowData.add(newRow8);
-//        //扩展第九行数据
-//        List<String> newRow9 = new ArrayList<>();
-//        //客户需求
-//        newRow9.add(row.get(0));
-//        //一级模块
-//        newRow9.add(row.get(1));
-//        //二级模块
-//        newRow9.add(row.get(2));
-//        //三级模块
-//        newRow9.add(row.get(3));
-//        //功能用户
-//        newRow9.add("发起者：普通话务员、业务专席\n" + "接受者：家庭业务办理系统");
-//        //触发事件
-//        newRow9.add("用户查询" + row.get(4)+"配置");
-//        //功能过程
-//        newRow9.add("查询" + row.get(4)+"配置功能");
-//        //子过程描述
-//        newRow9.add("输出" + row.get(4)+"配置信息查询结果");
-//        //数据移动类型
-//        newRow9.add("X");
-//        //数据组
-//        newRow9.add(row.get(4) + "配置信息查询结果信息");
-//        //数据属性
-//        newRow9.add("");
-//        //负责人
-//        newRow9.add(row.get(6));
-//        rowData.add(newRow9);
-//        return rowData;
-//    }
 
     /**
      * 针对拆分类型为“配置”的数据进行拆分
@@ -936,6 +476,61 @@ public class ExcelProcessor {
             result.add(listRow);
         }
         return result;
+    }
+
+
+    /**
+     * 判断并替换固定位置字符串的最后两位汉字
+     * @param list 原始列表
+     * @param index 要处理的字符串索引
+     * @param target 目标匹配内容（两位汉字）
+     * @param replacement 替换内容
+     * @return 是否成功替换
+     */
+    public static boolean replaceIfMatch(List<String> list, int index, String target, String replacement) {
+        // 边界检查
+        if (list == null || index < 0 || index >= list.size()) {
+            return false;
+        }
+
+        String original = list.get(index);
+        if (original == null || original.length() < 2) {
+            return false;
+        }
+
+        // 获取最后两位字符
+        String lastTwoChars = original.substring(original.length() - 2);
+
+        // 判断是否全为汉字且等于目标内容
+        if (isAllChinese(lastTwoChars) && lastTwoChars.equals(target)) {
+            // 替换最后两位
+            String replaced = original.substring(0, original.length() - 2) + replacement;
+            list.set(index, replaced);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * 判断字符串是否全部由汉字组成
+     */
+    private static boolean isAllChinese(String str) {
+        if (str == null || str.isEmpty()) {
+            return false;
+        }
+        for (char c : str.toCharArray()) {
+            if (!isChineseCharacter(c)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 判断字符是否为汉字（Unicode范围）
+     */
+    private static boolean isChineseCharacter(char c) {
+        return c >= 0x4E00 && c <= 0x9FFF;
     }
 
 }
