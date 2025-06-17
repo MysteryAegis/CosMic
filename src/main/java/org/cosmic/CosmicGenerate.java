@@ -22,9 +22,9 @@ import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTStyles;
 public class CosmicGenerate {
     public static void main(String[] args) {
         // 文档名称拼接
-        String wordName = "2024-2025";
+        String wordName = "2026-2026V3.0";
         //模版文档路径
-        String formatPath ="cosinput/format.docx";
+        String formatPath ="cosinput/format_bak.docx";
         // 定义输入和输出文件路径
         String excelFilePath = "cosinput/COSMIC工作量拆分表"+wordName+".xlsx"; // 输入的 Excel 文件路径
         String wordFilePath = "cosoutput/COSMIC功能需求内容"+wordName+".docx"; // 输出的 Word 文件路径
@@ -161,7 +161,7 @@ public class CosmicGenerate {
                     // 二级模块写入Word文档
                     headerTwo(document,cell_two,twoStyle);
                     //三级模块写入Word文档
-                    headerThree(document,cell_three,threeStyle);
+                   headerThree(document,cell_three,threeStyle);
                     // 功能过程写入Word文档
                     headerFunPro(sheet, document,cell_fun_pro,paraStylesArray);
                 } else if (cell_two != null && cell_two.getCellType() != CellType.BLANK) {
@@ -346,37 +346,64 @@ public class CosmicGenerate {
                 for (int j = firstRow; j <= lastRow; j++){
                     //子过程描述信息（第八列）
                     Cell cell_sub_fun_desc = sheet.getRow(j).getCell(7);
+                    //数据移动类型信息（第九列）
+                    Cell cell_data_move_type = sheet.getRow(j).getCell(8);
                     //数据属性信息（第十一列）
 //                    Cell cell_data_attr = sheet.getRow(j).getCell(10);
                     //时序图流程步骤拼接
 //                    String para_seq_text = (j - firstRow + 1)+ "、" + cell_sub_fun_desc.getStringCellValue();
 
-                    if(j == firstRow){
+                    if(cell_data_move_type.getStringCellValue().equals("E")){
                         String seq_diag = "用户 -> A: "+cell_sub_fun_desc.getStringCellValue()+"\n";
                         loopSb.append(seq_diag);
-                    }else if(j == lastRow){
-                        String seq_diag = "A --> 用户: "+cell_sub_fun_desc.getStringCellValue()+"\n";
-                        loopSb.append(seq_diag);
-                    }else{
+                    } else if (cell_data_move_type.getStringCellValue().equals("R")) {
                         String seq_diag = "A -> B: "+cell_sub_fun_desc.getStringCellValue()+"\n" + "B --> A: 返回结果\n";
+                        loopSb.append(seq_diag);
+
+                    } else if (cell_data_move_type.getStringCellValue().equals("W")) {
+                        String seq_diag = "A -> B: "+cell_sub_fun_desc.getStringCellValue()+"\n" + "B --> A: 返回结果\n";
+                        loopSb.append(seq_diag);
+                    }else {
+                        String seq_diag = "A -> 用户: "+cell_sub_fun_desc.getStringCellValue()+"\n";
                         loopSb.append(seq_diag);
                     }
                 }
-                String seq_diags = loopSb.toString();
-                String source = "@startuml\n" +
-                        "' 设置全局样式\n" +
-                        "skinparam sequence {\n" +
-                        "    MessageAlign center\n" +
-                        "    MessageFontSize 14\n" +
-                        "    ParticipantFontSize 16\n" +
-                        "    ParticipantFontColor #000000\n" +
-                        "}\n" +
-                        "participant 用户\n" +
-                        "participant \"前台处理页面\" as A\n" +
-                        "participant \"业务处理模块\" as B\n" +
-                        seq_diags +
-                        "@enduml";
-                sequenceDiagramGenerator(source,name);
+                //最后一行非X则需增加“A -> 用户: 返回结果”
+                if(sheet.getRow(lastRow).getCell(8).getStringCellValue().equals("X")){
+                    String seq_diags = loopSb.toString();
+                    String source = "@startuml\n" +
+                            "' 设置全局样式\n" +
+                            "skinparam sequence {\n" +
+                            "    MessageAlign center\n" +
+                            "    MessageFontSize 14\n" +
+                            "    ParticipantFontSize 16\n" +
+                            "    ParticipantFontColor #000000\n" +
+                            "}\n" +
+                            "participant 用户\n" +
+                            "participant \"前台处理页面\" as A\n" +
+                            "participant \"业务处理模块\" as B\n" +
+                            seq_diags +
+                            "@enduml";
+                    sequenceDiagramGenerator(source,name);
+                }else {
+                    String seq_diags = loopSb.toString();
+                    String source = "@startuml\n" +
+                            "' 设置全局样式\n" +
+                            "skinparam sequence {\n" +
+                            "    MessageAlign center\n" +
+                            "    MessageFontSize 14\n" +
+                            "    ParticipantFontSize 16\n" +
+                            "    ParticipantFontColor #000000\n" +
+                            "}\n" +
+                            "participant 用户\n" +
+                            "participant \"前台处理页面\" as A\n" +
+                            "participant \"业务处理模块\" as B\n" +
+                            seq_diags +
+                            "A -> 用户: 返回结果\n" +
+                            "@enduml";
+                    sequenceDiagramGenerator(source,name);
+                }
+
 
             }
         }
