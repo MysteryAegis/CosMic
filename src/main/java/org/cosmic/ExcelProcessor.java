@@ -12,7 +12,7 @@ import java.time.LocalDate;
 public class ExcelProcessor {
     public static void main(String[] args) {
         // 文档名称拼接
-        String wordName = "2026-2026V3.0";
+        String wordName = "2026-2026V4.0";
         // 定义输入和输出文件路径
         String inputFilePath = "cosinput/COSMIC基础数据表"+wordName+".xlsx"; // 输入的 Excel 文件路径
         String outputFilePath = "cosoutput/COSMIC工作量拆分表"+wordName+"（部分）.xlsx"; // 输出的 Excel 文件路径
@@ -122,7 +122,8 @@ public class ExcelProcessor {
                         {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户进行##EEEE##信息查询", "查询##EEEE##信息", "输出##EEEE##信息查询结果", "X", "##EEEE##信息结果", "", "##HHHH##"}
                 };
 //                List<List<String>> rowData = queryRow(row);
-                List<List<String>> rowData = queryRow(row,queryModel);
+//                List<List<String>> rowData = queryRow(row,queryModel);
+                List<List<String>> rowData = splitRow(row,queryModel);
                 processedData = mergeByRows(Arrays.asList(processedData, rowData));
             } else if (row.get(5).equals("受理")) {
                 //针对拆分类型为“受理”的数据进行拆分
@@ -135,7 +136,8 @@ public class ExcelProcessor {
                         {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户进行##EEEE##受理", "##EEEE##受理", "输出##EEEE##受理结果", "X", "##EEEE##受理结果信息", "", "##HHHH##"}
                 };
 //                List<List<String>> rowData = acceptRow(row);
-                List<List<String>> rowData = acceptRow(row,acceptModel);
+//                List<List<String>> rowData = acceptRow(row,acceptModel);
+                List<List<String>> rowData = splitRow(row,acceptModel);
                 processedData = mergeByRows(Arrays.asList(processedData, rowData));
             } else if (row.get(5).equals("配置")) {
                 //针对拆分类型为“配置”的数据进行拆分
@@ -153,7 +155,8 @@ public class ExcelProcessor {
                         {"##AAAA##", "##BBBB##", "##CCCC##", "##DDDD##", "发起者：普通话务员、业务专席\n接受者：家庭业务办理系统", "用户查询##EEEE##配置", "查询##EEEE##配置功能", "输出##EEEE##配置信息查询结果", "X", "##EEEE##配置信息查询结果", "", "##HHHH##"}
                 };
 //                List<List<String>> rowData = configRow(row);
-                List<List<String>> rowData = configRow(row,configModel);
+//                List<List<String>> rowData = configRow(row,configModel);
+                List<List<String>> rowData = splitRow(row,configModel);
                 processedData = mergeByRows(Arrays.asList(processedData, rowData));
             }else {
                 processedData.add(row);
@@ -330,11 +333,10 @@ public class ExcelProcessor {
         return style;
     }
 
-
     /**
-     * 针对拆分类型为“查询”的数据进行拆分
+     * 针对数据进行拆分
      */
-    private static List<List<String>>  queryRow(List<String> row,String[][] queryModel) {
+    private static List<List<String>>  splitRow(List<String> row,String[][] model) {
         List<List<String>> rowData = new ArrayList<>();
         //客户需求
         String custNeed = row.get(0);
@@ -351,17 +353,17 @@ public class ExcelProcessor {
         // 负责人
         String chargeMan = row.get(6);
 
-        replaceInArray(queryModel, "##AAAA##", custNeed);
-        replaceInArray(queryModel, "##BBBB##", oneMod);
-        replaceInArray(queryModel, "##CCCC##", twoMod);
-        replaceInArray(queryModel, "##DDDD##", threeMod);
-        replaceInArray(queryModel, "##EEEE##", baseCom);
-//        replaceInArray(queryModel, "##FFFF##", splitType);
-        replaceInArray(queryModel, "##HHHH##", chargeMan);
+        replaceInArray(model, "##AAAA##", custNeed);
+        replaceInArray(model, "##BBBB##", oneMod);
+        replaceInArray(model, "##CCCC##", twoMod);
+        replaceInArray(model, "##DDDD##", threeMod);
+        replaceInArray(model, "##EEEE##", baseCom);
+//        replaceInArray(model, "##FFFF##", splitType);
+        replaceInArray(model, "##HHHH##", chargeMan);
 
-//        System.out.println("queryModel:"+queryModel);
+//        System.out.println("model:"+model);
 
-        rowData = optimizedConversion(queryModel);
+        rowData = optimizedConversion(model);
         System.out.println("rowData:"+rowData);
 //        List<List<String>> list = new ArrayList<>();
 //        for (String[] str : queryModel) {
@@ -372,85 +374,11 @@ public class ExcelProcessor {
     }
 
     /**
-     * 针对拆分类型为“受理”的数据进行拆分
+     * 替换二维数组中的所有指定字符串
+     * @param array 二维数组
+     * @param oldStr 要替换的字符串
+     * @param newStr 替换后的字符串
      */
-    private static List<List<String>>  acceptRow(List<String> row,String[][] acceptModel) {
-        List<List<String>> rowData = new ArrayList<>();
-        //客户需求
-        String custNeed = row.get(0);
-        //一级模块
-        String oneMod = row.get(1);
-        //二级模块
-        String twoMod = row.get(2);
-        //三级模块
-        String threeMod = row.get(3);
-        //基础内容
-        String baseCom = row.get(4);
-        //拆分类型
-//        String splitType = row.get(5);
-        // 负责人
-        String chargeMan = row.get(6);
-
-        replaceInArray(acceptModel, "##AAAA##", custNeed);
-        replaceInArray(acceptModel, "##BBBB##", oneMod);
-        replaceInArray(acceptModel, "##CCCC##", twoMod);
-        replaceInArray(acceptModel, "##DDDD##", threeMod);
-        replaceInArray(acceptModel, "##EEEE##", baseCom);
-//        replaceInArray(acceptModel, "##FFFF##", splitType);
-        replaceInArray(acceptModel, "##HHHH##", chargeMan);
-
-//        System.out.println("acceptModel:"+queryModel);
-
-        rowData = optimizedConversion(acceptModel);
-        System.out.println("rowData:"+rowData);
-//        List<List<String>> list = new ArrayList<>();
-//        for (String[] str : acceptModel) {
-//            rowData.add(new ArrayList<>(Arrays.asList(str)));
-//        }
-
-        return rowData;
-    }
-
-    /**
-     * 针对拆分类型为“配置”的数据进行拆分
-     */
-    private static List<List<String>>  configRow(List<String> row,String[][] configModel) {
-        List<List<String>> rowData = new ArrayList<>();
-        //客户需求
-        String custNeed = row.get(0);
-        //一级模块
-        String oneMod = row.get(1);
-        //二级模块
-        String twoMod = row.get(2);
-        //三级模块
-        String threeMod = row.get(3);
-        //基础内容
-        String baseCom = row.get(4);
-        //拆分类型
-//        String splitType = row.get(5);
-        // 负责人
-        String chargeMan = row.get(6);
-
-        replaceInArray(configModel, "##AAAA##", custNeed);
-        replaceInArray(configModel, "##BBBB##", oneMod);
-        replaceInArray(configModel, "##CCCC##", twoMod);
-        replaceInArray(configModel, "##DDDD##", threeMod);
-        replaceInArray(configModel, "##EEEE##", baseCom);
-//        replaceInArray(configModel, "##FFFF##", splitType);
-        replaceInArray(configModel, "##HHHH##", chargeMan);
-
-//        System.out.println("configModel:"+queryModel);
-
-        rowData = optimizedConversion(configModel);
-        System.out.println("rowData:"+rowData);
-//        List<List<String>> list = new ArrayList<>();
-//        for (String[] str : acceptModel) {
-//            rowData.add(new ArrayList<>(Arrays.asList(str)));
-//        }
-
-        return rowData;
-    }
-
     public static void replaceInArray(String[][] array, String oldStr, String newStr) {
         for (int i = 0; i < array.length; i++) {
             for (int j = 0; j < array[i].length; j++) {
@@ -461,6 +389,12 @@ public class ExcelProcessor {
         }
     }
 
+    /**
+     *将二维字符串数组（String[][]）转换为嵌套列表（List<List<String>>）
+     * 该方法使用了Java 8的流操作，对于较大的数组，性能可能会有所提升。
+     * @param array 二维字符串数组
+     * @return 嵌套列表
+     */
     public static List<List<String>> optimizedConversion(String[][] array) {
         if (array == null) return new ArrayList<>();
 
